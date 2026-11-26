@@ -9,7 +9,15 @@ import { useHistorico } from "@/lib/queries";
 import { Pencil, Plus, Trash2, ArrowRightLeft, Image as ImageIcon } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/historico")({
-  head: () => ({ meta: [{ title: "Histórico · Estoque" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [
+    { title: "Histórico · Stock Spotter" },
+    { name: "description", content: "Consulte alterações e baixas avulsas do estoque, com motivo e responsável." },
+    { property: "og:title", content: "Histórico · Stock Spotter" },
+    { property: "og:description", content: "Auditoria de alterações e baixas manuais do estoque." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" },
+  ] }),
   component: Historico,
 });
 
@@ -22,11 +30,13 @@ const acaoIcon: Record<string, React.ReactNode> = {
 };
 
 const acaoLabel: Record<string, string> = {
+  baixa_avulsa: "Baixa avulsa",
   criar: "Criado", editar: "Editado", excluir: "Excluído", mover: "Movida", imagem: "Imagem alterada",
 };
 
 function detalheTexto(ev: { acao: string; entidade: string; detalhes: unknown }): string {
   const d = (ev.detalhes ?? {}) as Record<string, unknown>;
+  if (ev.acao === "baixa_avulsa") return `Quantidade: ${d['quantidade']} · Saldo: ${d['saldo_anterior']} → ${d['saldo_posterior']} · Motivo: ${d['motivo']} · Responsável: ${d['responsavel']}`;
   if (ev.acao === "mover") return `de Vaga ${d.de ?? "?"} → Vaga ${d.para ?? "?"}`;
   if (ev.acao === "imagem") return d.para ? "Nova imagem" : "Imagem removida";
   if (ev.acao === "editar" && d.campos && typeof d.campos === "object") {
@@ -83,6 +93,7 @@ function Historico() {
             <SelectItem value="setor">Setor</SelectItem>
             <SelectItem value="vaga">Vaga</SelectItem>
             <SelectItem value="caixa">Caixa</SelectItem>
+            <SelectItem value="item">Item</SelectItem>
           </SelectContent>
         </Select>
         <Select value={acao} onValueChange={setAcao}>
@@ -94,6 +105,7 @@ function Historico() {
             <SelectItem value="imagem">Imagem</SelectItem>
             <SelectItem value="mover">Movimentação</SelectItem>
             <SelectItem value="excluir">Exclusão</SelectItem>
+            <SelectItem value="baixa_avulsa">Baixa avulsa</SelectItem>
           </SelectContent>
         </Select>
       </div>

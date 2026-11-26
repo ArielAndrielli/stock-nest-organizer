@@ -15,6 +15,13 @@
       "when": 1793824168753,
       "tag": "0001_sefaz_distribuicao_controle",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795713952849,
+      "tag": "0002_baixa_avulsa_manual",
+      "breakpoints": true
     }
   ]
 }

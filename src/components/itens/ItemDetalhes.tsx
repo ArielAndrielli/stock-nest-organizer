@@ -11,7 +11,8 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { formatarValor, valorCampo, type Item, type ItemCampo } from "@/lib/itens";
 import { usePermissions } from "@/hooks/use-auth";
-import { ImageIcon, Pencil } from "lucide-react";
+import { ImageIcon, Pencil, PackageMinus } from "lucide-react";
+import { BaixaAvulsaDialog } from "@/components/itens/BaixaAvulsaDialog";
 import { ImageViewer } from "@/components/ImageViewer";
 import { ItemForm } from "@/components/itens/ItemForm";
 import { StatusBadge } from "@/components/itens/StatusBadge";
@@ -27,6 +28,7 @@ export function ItemDetalhes({
 }) {
   const { canEdit } = usePermissions();
   const [editando, setEditando] = useState(false);
+  const [baixando, setBaixando] = useState(false);
   const [zoom, setZoom] = useState<string | null>(null);
 
   if (!item) return null;
@@ -38,7 +40,7 @@ export function ItemDetalhes({
 
   return (
     <>
-      <Dialog open={!!item && !editando} onOpenChange={onOpenChange}>
+      <Dialog open={!!item && !editando && !baixando} onOpenChange={onOpenChange}>
         <DialogContent className="max-h-[90vh] max-w-2xl overflow-hidden">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 truncate">
@@ -52,7 +54,7 @@ export function ItemDetalhes({
               <div className="flex gap-4">
                 <div className="h-28 w-28 shrink-0 overflow-hidden rounded-lg border bg-muted">
                   {item.imagem_url ? (
-                    <button type="button" onClick={() => setZoom(item.imagem_url!)} className="h-full w-full cursor-zoom-in" aria-label="Ampliar imagem">
+                    <button type="button" onClick={() => setZoom(item.imagem_url)} className="h-full w-full cursor-zoom-in" aria-label="Ampliar imagem">
                       <img src={item.imagem_url} alt={item.referencia ?? "Item"} className="h-full w-full object-cover" />
                     </button>
                   ) : (
@@ -101,6 +103,7 @@ export function ItemDetalhes({
             </div>
           </ScrollArea>
           <DialogFooter>
+            {canEdit && <Button variant="outline" className="gap-2" onClick={() => setBaixando(true)}><PackageMinus className="h-4 w-4" /> Baixa avulsa</Button>}
             {canEdit && (
               <Button variant="outline" className="gap-2" onClick={() => setEditando(true)}>
                 <Pencil className="h-4 w-4" /> Editar
@@ -111,6 +114,7 @@ export function ItemDetalhes({
           <ImageViewer src={zoom} alt={item.referencia ?? "Item"} onClose={() => setZoom(null)} />
         </DialogContent>
       </Dialog>
+      {baixando && <BaixaAvulsaDialog itemId={item.id} onClose={() => setBaixando(false)} />}
       <ItemForm
         open={editando}
         onOpenChange={(v) => { if (!v) { setEditando(false); onOpenChange(false); } }}

@@ -8,4 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
-- Stock balance changes only through DB functions (confirmar_nota_entrada, definir_saldo_inicial); a trigger blocks direct edits to itens.saldo_atual — keeps every balance change audited in movimentacoes_estoque.
+- Stock balance changes only through audited DB functions (confirmar_nota_entrada, definir_saldo_inicial, registrar_baixa_avulsa); a trigger blocks direct edits to itens.saldo_atual to preserve the movement audit trail.
+- Manual stock withdrawals use a row-locked, idempotent RPC with server-checked editor permission; keep the declared responsible person separate from the authenticated actor for accountability.

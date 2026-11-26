@@ -454,9 +454,11 @@ export type Database = {
           nota_id: string | null
           observacao: string | null
           quantidade: number
+          responsavel: string | null
           saldo_anterior: number
           saldo_anterior_conhecido: boolean
           saldo_posterior: number
+          solicitacao_id: string | null
           tipo: string
           usuario_id: string | null
         }
@@ -469,9 +471,11 @@ export type Database = {
           nota_id?: string | null
           observacao?: string | null
           quantidade: number
+          responsavel?: string | null
           saldo_anterior: number
           saldo_anterior_conhecido: boolean
           saldo_posterior: number
+          solicitacao_id?: string | null
           tipo: string
           usuario_id?: string | null
         }
@@ -484,9 +488,11 @@ export type Database = {
           nota_id?: string | null
           observacao?: string | null
           quantidade?: number
+          responsavel?: string | null
           saldo_anterior?: number
           saldo_anterior_conhecido?: boolean
           saldo_posterior?: number
+          solicitacao_id?: string | null
           tipo?: string
           usuario_id?: string | null
         }
@@ -906,6 +912,16 @@ export type Database = {
         Returns: boolean
       }
       pode_editar: { Args: { _user_id: string }; Returns: boolean }
+      registrar_baixa_avulsa: {
+        Args: {
+          _item_id: string
+          _motivo: string
+          _quantidade: number
+          _responsavel: string
+          _solicitacao_id: string
+        }
+        Returns: Json
+      }
       tem_papel: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
