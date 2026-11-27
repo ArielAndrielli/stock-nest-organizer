@@ -30,12 +30,14 @@ const acaoIcon: Record<string, React.ReactNode> = {
 };
 
 const acaoLabel: Record<string, string> = {
+  baixa_op: "Baixa por OP",
   baixa_avulsa: "Baixa avulsa",
   criar: "Criado", editar: "Editado", excluir: "Excluído", mover: "Movida", imagem: "Imagem alterada",
 };
 
 function detalheTexto(ev: { acao: string; entidade: string; detalhes: unknown }): string {
   const d = (ev.detalhes ?? {}) as Record<string, unknown>;
+  if (ev.acao === "baixa_op") return `OP: ${d['ordem_numero']} · Quantidade: ${d['quantidade']} · Saldo: ${d['saldo_anterior']} → ${d['saldo_posterior']}`;
   if (ev.acao === "baixa_avulsa") return `Quantidade: ${d['quantidade']} · Saldo: ${d['saldo_anterior']} → ${d['saldo_posterior']} · Motivo: ${d['motivo']} · Responsável: ${d['responsavel']}`;
   if (ev.acao === "mover") return `de Vaga ${d.de ?? "?"} → Vaga ${d.para ?? "?"}`;
   if (ev.acao === "imagem") return d.para ? "Nova imagem" : "Imagem removida";
@@ -106,6 +108,7 @@ function Historico() {
             <SelectItem value="mover">Movimentação</SelectItem>
             <SelectItem value="excluir">Exclusão</SelectItem>
             <SelectItem value="baixa_avulsa">Baixa avulsa</SelectItem>
+            <SelectItem value="baixa_op">Baixa por OP</SelectItem>
           </SelectContent>
         </Select>
       </div>

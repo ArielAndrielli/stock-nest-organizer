@@ -22,6 +22,20 @@
       "when": 1795713952849,
       "tag": "0002_baixa_avulsa_manual",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795803647557,
+      "tag": "0003_baixas_conclusao_op",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795803897227,
+      "tag": "0004_remover_fixture_teste_op",
+      "breakpoints": true
     }
   ]
 }

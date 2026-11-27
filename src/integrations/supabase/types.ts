@@ -453,6 +453,7 @@ export type Database = {
           linha_id: string | null
           nota_id: string | null
           observacao: string | null
+          ordem_id: string | null
           quantidade: number
           responsavel: string | null
           saldo_anterior: number
@@ -470,6 +471,7 @@ export type Database = {
           linha_id?: string | null
           nota_id?: string | null
           observacao?: string | null
+          ordem_id?: string | null
           quantidade: number
           responsavel?: string | null
           saldo_anterior: number
@@ -487,6 +489,7 @@ export type Database = {
           linha_id?: string | null
           nota_id?: string | null
           observacao?: string | null
+          ordem_id?: string | null
           quantidade?: number
           responsavel?: string | null
           saldo_anterior?: number
@@ -516,6 +519,13 @@ export type Database = {
             columns: ["nota_id"]
             isOneToOne: false
             referencedRelation: "notas_entrada"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "movimentacoes_estoque_ordem_id_fkey"
+            columns: ["ordem_id"]
+            isOneToOne: false
+            referencedRelation: "ordens_producao"
             referencedColumns: ["id"]
           },
         ]
@@ -718,6 +728,7 @@ export type Database = {
           criado_por: string | null
           criado_por_email: string | null
           descricao: string
+          estoque_baixado_em: string | null
           id: string
           imagem_url: string | null
           numero: string
@@ -732,6 +743,7 @@ export type Database = {
           criado_por?: string | null
           criado_por_email?: string | null
           descricao: string
+          estoque_baixado_em?: string | null
           id?: string
           imagem_url?: string | null
           numero: string
@@ -746,6 +758,7 @@ export type Database = {
           criado_por?: string | null
           criado_por_email?: string | null
           descricao?: string
+          estoque_baixado_em?: string | null
           id?: string
           imagem_url?: string | null
           numero?: string

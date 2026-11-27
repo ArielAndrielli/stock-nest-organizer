@@ -77,6 +77,7 @@ export type Ordem = {
   criado_por_email: string | null;
   criado_em: string;
   atualizado_em: string;
+  estoque_baixado_em: string | null;
   ordem_itens?: OrdemItem[];
 };
 
@@ -209,6 +210,9 @@ export function useAtualizarStatus() {
     onSuccess: (_d, v) => {
       qc.invalidateQueries({ queryKey: ["ordens"] });
       qc.invalidateQueries({ queryKey: ["ordem", v.id] });
+      for (const key of ["ordens-stats", "itens", "saldo-item", "historico", "kpis-estoque", "movimentacoes-estoque"]) {
+        qc.invalidateQueries({ queryKey: [key] });
+      }
     },
   });
 }

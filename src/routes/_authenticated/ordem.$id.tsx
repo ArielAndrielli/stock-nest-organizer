@@ -29,6 +29,7 @@ import { usePermissions } from "@/hooks/use-auth";
 import { useItens } from "@/lib/itens";
 import { ImageField } from "@/components/ImageField";
 import { ImageViewer } from "@/components/ImageViewer";
+import { ConcluirOrdemDialog } from "@/components/ordens/ConcluirOrdemDialog";
 import {
   STATUS_CLASSE,
   STATUS_ORDEM,
@@ -82,6 +83,7 @@ function OrdemDetalhePage() {
   const [materiais, setMateriais] = useState<NovoMaterial[]>([]);
   const [sujo, setSujo] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
+  const [confirmarConclusao, setConfirmarConclusao] = useState(false);
   const [zoom, setZoom] = useState<string | null>(null);
   const [editandoImagem, setEditandoImagem] = useState(false);
   const [imagem, setImagem] = useState<string | null>(null);
@@ -160,6 +162,11 @@ function OrdemDetalhePage() {
   };
 
   const trocarStatus = async (status: StatusOrdem) => {
+    if (status === "concluido") {
+      if (sujo) return toast.error("Salve os materiais antes de concluir a ordem.");
+      setConfirmarConclusao(true);
+      return;
+    }
     try {
       await mudarStatus.mutateAsync({ id, status });
       toast.success(`Status alterado para “${STATUS_ROTULO[status]}”.`);
@@ -224,7 +231,7 @@ function OrdemDetalhePage() {
             <span className={cn("rounded-full px-3 py-1 text-xs font-medium", STATUS_CLASSE[ordem.status])}>
               {STATUS_ROTULO[ordem.status]}
             </span>
-            {canDelete && (
+            {canDelete && ordem.status !== "concluido" && (
               <Button variant="outline" size="sm" className="gap-2 text-destructive" onClick={() => setConfirmar(true)}>
                 <Trash2 className="h-4 w-4" /> Excluir
               </Button>
@@ -280,7 +287,7 @@ function OrdemDetalhePage() {
                   key={s}
                   size="sm"
                   variant={s === ordem.status ? "default" : "outline"}
-                  disabled={mudarStatus.isPending || s === ordem.status}
+                  disabled={mudarStatus.isPending || s === ordem.status || ordem.status === "concluido" || (s === "concluido" && ordem.status === "cancelado")}
                   onClick={() => trocarStatus(s)}
                   className={s === "cancelado" && s !== ordem.status ? "text-destructive" : undefined}
                 >
@@ -296,14 +303,14 @@ function OrdemDetalhePage() {
         <section className="space-y-3 rounded-xl border bg-card p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold">Materiais</h2>
-            {canEdit && sujo && (
+            {canEdit && ordem.status !== "concluido" && sujo && (
               <Button size="sm" className="gap-2" onClick={gravarMateriais} disabled={salvarMateriais.isPending}>
                 <Save className="h-4 w-4" /> {salvarMateriais.isPending ? "Salvando…" : "Salvar materiais"}
               </Button>
             )}
           </div>
 
-          {canEdit && (
+          {canEdit && ordem.status !== "concluido" && (
             <>
               <div className="grid gap-2 sm:grid-cols-[150px_1fr_100px_auto]">
                 <Select value={tipo} onValueChange={setTipo}>
@@ -386,7 +393,7 @@ function OrdemDetalhePage() {
                     <span className="font-medium">{m.referencia}</span>{" "}
                     <span className="text-muted-foreground">{m.descricao}</span>
                   </div>
-                  {canEdit ? (
+                  {canEdit && ordem.status !== "concluido" ? (
                     <Input
                       type="number"
                       min={1}
@@ -402,7 +409,7 @@ function OrdemDetalhePage() {
                   ) : (
                     <span className="tabular-nums">{m.quantidade}</span>
                   )}
-                  {canEdit && (
+                  {canEdit && ordem.status !== "concluido" && (
                     <Button
                       type="button"
                       variant="ghost"
@@ -424,6 +431,8 @@ function OrdemDetalhePage() {
       </div>
 
       <ImageViewer src={zoom} alt={`Ordem ${ordem.numero}`} onClose={() => setZoom(null)} />
+      <ConcluirOrdemDialog ordem={confirmarConclusao ? ordem : null} onClose={() => setConfirmarConclusao(false)} />
+      {ordem.status === "concluido" && <p className="mt-4 text-sm text-muted-foreground">{ordem.estoque_baixado_em ? `Baixa de materiais registrada em ${formatarData(ordem.estoque_baixado_em)}.` : "Ordem concluída antes da integração: sem baixa automática retroativa."}</p>}
 
       <AlertDialog open={confirmar} onOpenChange={setConfirmar}>
         <AlertDialogContent>

@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { usePermissions } from "@/hooks/use-auth";
 import { NovaOrdem } from "@/components/ordens/NovaOrdem";
+import { ConcluirOrdemDialog } from "@/components/ordens/ConcluirOrdemDialog";
 import {
   STATUS_CLASSE,
   STATUS_ORDEM,
@@ -62,6 +63,7 @@ function OrdensPage() {
   const [status, setStatus] = useState("");
   const [novo, setNovo] = useState(false);
   const [arrastando, setArrastando] = useState<string | null>(null);
+  const [concluirOrdem, setConcluirOrdem] = useState<Ordem | null>(null);
 
   const { data: ordens = [], isLoading } = useOrdens(q, status);
   const mudarStatus = useAtualizarStatus();
@@ -74,6 +76,13 @@ function OrdensPage() {
   }, [ordens]);
 
   const aplicarStatus = async (id: string, novoStatus: StatusOrdem) => {
+    const ordem = ordens.find(o => o.id === id);
+    if (!ordem || ordem.status === novoStatus || ordem.status === "concluido") return;
+    if (novoStatus === "concluido") {
+      if (ordem.status === "cancelado") return toast.error("Reabra a ordem cancelada antes de concluí-la.");
+      setConcluirOrdem(ordem);
+      return;
+    }
     try {
       await mudarStatus.mutateAsync({ id, status: novoStatus });
       toast.success(`Status alterado para “${STATUS_ROTULO[novoStatus]}”.`);
@@ -222,13 +231,13 @@ function OrdensPage() {
                           <DropdownMenuItem onSelect={() => navigate({ to: "/ordem/$id", params: { id: o.id } })}>
                             Abrir
                           </DropdownMenuItem>
-                          {canEdit &&
+                          {canEdit && o.status !== "concluido" &&
                             STATUS_ORDEM.filter((s) => s !== o.status).map((s) => (
                               <DropdownMenuItem key={s} onSelect={() => aplicarStatus(o.id, s)}>
                                 Marcar como {STATUS_ROTULO[s].toLowerCase()}
                               </DropdownMenuItem>
                             ))}
-                          {canDelete && (
+                          {canDelete && o.status !== "concluido" && (
                             <DropdownMenuItem
                               className="text-destructive focus:text-destructive"
                               onSelect={() => remover(o.id)}
@@ -265,7 +274,7 @@ function OrdensPage() {
                 {porStatus[s].map((o) => (
                   <div
                     key={o.id}
-                    draggable={canEdit}
+                    draggable={canEdit && o.status !== "concluido"}
                     onDragStart={() => setArrastando(o.id)}
                     onDragEnd={() => setArrastando(null)}
                     onClick={() => navigate({ to: "/ordem/$id", params: { id: o.id } })}
@@ -287,7 +296,7 @@ function OrdensPage() {
                       <span>{o.ordem_itens?.length ?? 0} materiais</span>
                     </div>
 
-                    {canEdit && (
+                    {canEdit && o.status !== "concluido" && (
                       <div className="mt-2 md:hidden" onClick={(e) => e.stopPropagation()}>
                         <Select value={o.status} onValueChange={(v) => aplicarStatus(o.id, v as StatusOrdem)}>
                           <SelectTrigger className="h-8 text-xs">
@@ -313,6 +322,7 @@ function OrdensPage() {
       </div>
 
       <NovaOrdem open={novo} onOpenChange={setNovo} onCriada={(id) => navigate({ to: "/ordem/$id", params: { id } })} />
+      <ConcluirOrdemDialog ordem={concluirOrdem} onClose={() => setConcluirOrdem(null)} />
     </AppShell>
   );
 }
